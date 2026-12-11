@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conservación de variedades locales de mandioca — Simulador UNaM</title>
+  <meta name="description" content="Simulador pedagógico sobre conservación comunitaria de variedades criollas de mandioca (Manihot esculenta) mediante intercambio de ramas en Misiones." />
+  <meta property="og:title" content="Conservación de variedades locales de mandioca — Simulador UNaM" />
+  <meta property="og:description" content="Simulador pedagógico sobre conservación comunitaria de variedades criollas de mandioca (Manihot esculenta) mediante intercambio de ramas en Misiones." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg-page: #f7f3ed;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1eae0;
+      --border-soft: #ddd1c2;
+      --text-main: #1f2421;
+      --text-muted: #4f5752;
+      --accent-soil: #8f3422;
+      --accent-green: #1e5638;
+      --accent-green-soft: #e6f0ea;
+      --focus-ring: #1e5638;
+
+      --status-green-bg: #eaf4ed;
+      --status-green-border: #256642;
+      --status-green-text: #14452b;
+
+      --status-yellow-bg: #fcf4de;
+      --status-yellow-border: #a86c08;
+      --status-yellow-text: #684002;
+
+      --status-red-bg: #fbeceb;
+      --status-red-border: #b33229;
+      --status-red-text: #731a14;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    header.page-header {
+      border-bottom: 2px solid var(--border-soft);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.35rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--accent-soil);
+    }
+
+    h1 {
+      margin: 0 0 0.65rem;
+      font-size: clamp(1.45rem, 2.5vw, 2rem);
+      line-height: 1.2;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .context-text {
+      margin: 0 0 0.85rem;
+      color: var(--text-muted);
+      max-width: 78ch;
+      font-size: 0.98rem;
+    }
+
+    .pedagogical-question {
+      margin: 0;
+      padding: 0.85rem 1rem;
+      background-color: var(--bg-card);
+      border-left: 4px solid var(--accent-green);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .pedagogical-question strong {
+      color: var(--accent-green);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (min-width: 880px) {
+      .main-grid {
+        grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
+        gap: 1.5rem;
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+
+    .card-title {
+      margin: 0 0 1rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .control-group {
+      padding: 0.9rem 0;
+      border-top: 1px solid var(--bg-subtle);
+    }
+
+    .control-group:first-of-type {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .control-group:last-of-type {
+      padding-bottom: 0;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .control-label {
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: var(--text-main);
+    }
+
+    .control-value {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent-soil);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .control-help {
+      margin: 0 0 0.6rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 36px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      margin-top: -9px;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .range-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-main {
+      border-width: 2px;
+      border-style: solid;
+      border-radius: 8px;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .result-main.status-green {
+      background-color: var(--status-green-bg);
+      border-color: var(--status-green-border);
+      color: var(--status-green-text);
+    }
+
+    .result-main.status-yellow {
+      background-color: var(--status-yellow-bg);
+      border-color: var(--status-yellow-border);
+      color: var(--status-yellow-text);
+    }
+
+    .result-main.status-red {
+      background-color: var(--status-red-bg);
+      border-color: var(--status-red-border);
+      color: var(--status-red-text);
+    }
+
+    .result-main-label {
+      margin: 0 0 0.35rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .result-main-value {
+      margin: 0;
+      font-size: clamp(2.1rem, 4vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-level {
+      margin: 0.4rem 0 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .rounding-note {
+      margin: 0.6rem 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .results-secondary {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 480px) {
+      .results-secondary {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .secondary-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 0.85rem 0.95rem;
+    }
+
+    .secondary-label {
+      margin: 0 0 0.25rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .secondary-value {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 1.5rem;
+      margin: 0 0 0.75rem;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .legend-line-solid {
+      width: 26px;
+      height: 3px;
+      background-color: var(--accent-green);
+      display: inline-block;
+    }
+
+    .legend-line-dashed {
+      width: 26px;
+      height: 0;
+      border-top: 2px dashed #6b7280;
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      width: 100%;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid var(--bg-subtle);
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border-soft);
+      font-size: 0.84rem;
+    }
+
+    td.num,
+    th.num {
+      text-align: right;
+    }
+
+    tr.row-active {
+      background-color: var(--accent-green-soft);
+      font-weight: 700;
+    }
+
+    tr.row-active td {
+      color: var(--accent-green);
+    }
+
+    .section-below {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+
+    @media (min-width: 880px) {
+      .formula-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .formula-item {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 0.9rem 1rem;
+    }
+
+    .formula-name {
+      margin: 0 0 0.35rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent-soil);
+    }
+
+    .formula-symbolic {
+      margin: 0 0 0.35rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .formula-substituted {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-word;
+    }
+
+    .limits-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.95rem 1.25rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .limits-toggle:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .limits-toggle:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .limits-chevron {
+      font-size: 0.9rem;
+      color: var(--accent-soil);
+    }
+
+    .limits-panel {
+      margin-top: 0.5rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 1.25rem;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .limits-panel[hidden] {
+      display: none;
+    }
+
+    .limits-panel p {
+      margin: 0 0 0.75rem;
+    }
+
+    .limits-panel p:last-child {
+      margin-bottom: 0;
+    }
+
+    .limits-panel ol {
+      margin: 0 0 0.85rem;
+      padding-left: 1.35rem;
+    }
+
+    .limits-panel li {
+      margin-bottom: 0.35rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <p class="eyebrow">Universidad Nacional de Misiones · Antropología social, Genética y Métodos cuali-cuantitativos</p>
+      <h1>Conservación de variedades locales de mandioca en red</h1>
+      <p class="context-text">
+        En las chacras de Misiones, la mandioca (<em>Manihot esculenta</em>) se multiplica por ramas (estacas) que las familias guardan durante el invierno y también intercambian con vecinos. Este simulador explora el riesgo de que una variedad criolla desaparezca de la comunidad frente a heladas o a la pérdida de las ramas guardadas.
+      </p>
+      <p class="pedagogical-question">
+        <strong>Pregunta guía:</strong> ¿por qué el intercambio de ramas entre familias funciona como un «banco vivo» que protege la diversidad, aunque ninguna chacra por sí sola sea segura?
+      </p>
+    </header>
+
+    <main>
+      <div class="main-grid">
+        <div class="stack">
+          <section class="card" aria-labelledby="titulo-controles">
+            <h2 class="card-title" id="titulo-controles">Variables del escenario</h2>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="control-label" for="slider-p">Riesgo anual de pérdida por chacra (p)</label>
+                <span class="control-value" id="display-p">30 %</span>
+              </div>
+              <p class="control-help">Probabilidad de que, en un año, una chacra pierda todas sus ramas de esta variedad (por helada, pudrición de las ramas guardadas durante el invierno o porque no replantó).</p>
+              <input type="range" id="slider-p" min="0" max="80" step="5" value="30" />
+              <div class="range-bounds"><span>0 %</span><span>80 %</span></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="control-label" for="slider-k">Familias vecinas que también conservan la variedad (k)</label>
+                <span class="control-value" id="display-k">2 familias</span>
+              </div>
+              <p class="control-help">Con k = 0, la chacra está aislada y no tiene a quién pedir ramas si las pierde.</p>
+              <input type="range" id="slider-k" min="0" max="10" step="1" value="2" />
+              <div class="range-bounds"><span>0 (aislada)</span><span>10 familias</span></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="control-label" for="slider-t">Tiempo (t)</label>
+                <span class="control-value" id="display-t">5 años</span>
+              </div>
+              <p class="control-help">Horizonte temporal en el que se evalúa si la variedad persiste en la comunidad.</p>
+              <input type="range" id="slider-t" min="1" max="30" step="1" value="5" />
+              <div class="range-bounds"><span>1 año</span><span>30 años</span></div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="titulo-resultados" aria-live="polite">
+            <h2 class="card-title" id="titulo-resultados">Resultados</h2>
+
+            <div class="result-main status-green" id="card-p">
+              <p class="result-main-label" id="label-p">Riesgo de perder la variedad en 5 años:</p>
+              <p class="result-main-value" id="output-p">12,8 %</p>
+              <p class="result-level" id="output-level">Riesgo bajo</p>
+            </div>
+
+            <div class="results-secondary">
+              <div class="secondary-box">
+                <p class="secondary-label">Riesgo anual comunitario:</p>
+                <p class="secondary-value" id="output-a">2,70 %</p>
+              </div>
+              <div class="secondary-box">
+                <p class="secondary-label">Probabilidad de que la variedad siga viva:</p>
+                <p class="secondary-value" id="output-s">87,2 %</p>
+              </div>
+            </div>
+            <p class="rounding-note">Por el redondeo a un decimal, P y S pueden sumar 99,9 % o 100,1 %.</p>
+          </section>
+        </div>
+
+        <div class="stack">
+          <section class="card" aria-labelledby="titulo-grafico">
+            <h2 class="card-title" id="titulo-grafico">Riesgo acumulado de pérdida entre 1 y 30 años</h2>
+            <div class="chart-legend">
+              <span class="legend-item">
+                <span class="legend-line-solid" aria-hidden="true"></span>
+                <span id="legend-current">Configuración actual (p = 30 %, k = 2)</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-line-dashed" aria-hidden="true"></span>
+                <span>Chacra aislada de referencia (k = 0)</span>
+              </span>
+            </div>
+            <div class="chart-wrap">
+              <svg id="chart-svg" class="chart-svg" viewBox="0 0 640 340" role="img" aria-labelledby="titulo-grafico"></svg>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="titulo-tabla">
+            <h2 class="card-title" id="titulo-tabla">Comparación del efecto de sumar familias vecinas</h2>
+            <p class="control-help" id="table-subtitle">Riesgo acumulado P para p = 30 % en t = 5 años.</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Familias vecinas (k)</th>
+                    <th class="num">Chacras en red (k + 1)</th>
+                    <th class="num">Riesgo anual comunitario (A)</th>
+                    <th class="num">Riesgo acumulado (P)</th>
+                  </tr>
+                </thead>
+                <tbody id="comparison-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <section class="section-below">
+        <div class="card" aria-labelledby="titulo-formulas">
+          <h2 class="card-title" id="titulo-formulas">Cómo calcula este simulador</h2>
+          <div class="formula-grid">
+            <div class="formula-item">
+              <p class="formula-name">1. Riesgo anual comunitario (A)</p>
+              <p class="formula-symbolic">A = p^(k + 1)</p>
+              <p class="formula-substituted" id="formula-a">A = 0,30^(2 + 1) = 0,0270 (2,70 %)</p>
+            </div>
+            <div class="formula-item">
+              <p class="formula-name">2. Riesgo acumulado en t años (P)</p>
+              <p class="formula-symbolic">P = 1 − (1 − A)^t</p>
+              <p class="formula-substituted" id="formula-p">P = 1 − (1 − 0,0270)^5 = 0,1279 (12,8 %)</p>
+            </div>
+            <div class="formula-item">
+              <p class="formula-name">3. Probabilidad de que siga viva (S)</p>
+              <p class="formula-symbolic">S = 1 − P</p>
+              <p class="formula-substituted" id="formula-s">S = 1 − 0,1279 = 0,8721 (87,2 %)</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <button type="button" class="limits-toggle" id="btn-limits" aria-expanded="false" aria-controls="panel-limits">
+            <span>Límites del modelo</span>
+            <span class="limits-chevron" id="limits-chevron" aria-hidden="true">Mostrar</span>
+          </button>
+          <div class="limits-panel" id="panel-limits" hidden>
+            <p>Este es un modelo simplificado y deliberadamente simple. Supone que:</p>
+            <ol>
+              <li>cada chacra pierde sus ramas de manera independiente de las demás, cuando en la realidad una helada o una sequía regional golpea a muchas chacras a la vez;</li>
+              <li>el riesgo anual p es igual para todas las chacras y constante en el tiempo;</li>
+              <li>las familias vecinas conservan la variedad siempre y la comparten sin costo ni demora;</li>
+              <li>una variedad solo se pierde por accidente, sin considerar que también se abandona por cambios de gusto, de mercado, de generación o por la llegada de variedades comerciales;</li>
+              <li>no hay surgimiento de variedades nuevas por semilla botánica ni incorporación desde ferias;</li>
+              <li>las familias vecinas tienen exactamente el mismo genotipo; en la práctica, bajo un mismo nombre de variedad puede haber genotipos distintos, de modo que recuperar ramas del vecino puede significar recuperar un pariente cercano y no el mismo clon.</li>
+            </ol>
+            <p>Tampoco representa la forma de la red: quién intercambia con quién, el parentesco, la reciprocidad o la confianza. Discutir estos supuestos es parte de la actividad.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const sliderP = document.getElementById("slider-p");
+      const sliderK = document.getElementById("slider-k");
+      const sliderT = document.getElementById("slider-t");
+
+      const displayP = document.getElementById("display-p");
+      const displayK = document.getElementById("display-k");
+      const displayT = document.getElementById("display-t");
+
+      const cardP = document.getElementById("card-p");
+      const labelP = document.getElementById("label-p");
+      const outputP = document.getElementById("output-p");
+      const outputA = document.getElementById("output-a");
+      const outputS = document.getElementById("output-s");
+      const outputLevel = document.getElementById("output-level");
+
+      const legendCurrent = document.getElementById("legend-current");
+      const chartSvg = document.getElementById("chart-svg");
+      const tableSubtitle = document.getElementById("table-subtitle");
+      const comparisonTbody = document.getElementById("comparison-tbody");
+
+      const formulaA = document.getElementById("formula-a");
+      const formulaP = document.getElementById("formula-p");
+      const formulaS = document.getElementById("formula-s");
+
+      const btnLimits = document.getElementById("btn-limits");
+      const panelLimits = document.getElementById("panel-limits");
+      const limitsChevron = document.getElementById("limits-chevron");
+
+      function formatDecimal(num, decimals) {
+        return num.toFixed(decimals).replace(".", ",");
+      }
+
+      function computeCommunityModel(p, k, t) {
+        const A = Math.pow(p, k + 1);
+        const P = 1 - Math.pow(1 - A, t);
+        const S = 1 - P;
+        return { A: A, P: P, S: S };
+      }
+
+      function renderChart(p, k, tSelected, pSelected) {
+        const width = 640;
+        const height = 340;
+        const padLeft = 72;
+        const padRight = 24;
+        const padTop = 20;
+        const padBottom = 46;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        function xPos(year) {
+          return padLeft + ((year - 1) / 29) * plotW;
+        }
+
+        function yPos(prob) {
+          return padTop + (1 - prob) * plotH;
+        }
+
+        const parts = [];
+
+        const yTicks = [0, 0.2, 0.4, 0.6, 0.8, 1];
+        for (let i = 0; i < yTicks.length; i++) {
+          const val = yTicks[i];
+          const y = yPos(val);
+          parts.push(
+            '<line x1="' + padLeft + '" y1="' + y.toFixed(1) + '" x2="' + (width - padRight) + '" y2="' + y.toFixed(1) + '" stroke="#e5ddd3" stroke-width="1" />'
+          );
+          parts.push(
+            '<text x="' + (padLeft - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="#4f5752">' + (val * 100) + ' %</text>'
+          );
+        }
+
+        const xTicks = [1, 5, 10, 15, 20, 25, 30];
+        for (let i = 0; i < xTicks.length; i++) {
+          const yr = xTicks[i];
+          const x = xPos(yr);
+          parts.push(
+            '<line x1="' + x.toFixed(1) + '" y1="' + padTop + '" x2="' + x.toFixed(1) + '" y2="' + (padTop + plotH) + '" stroke="#f1eae0" stroke-width="1" />'
+          );
+          parts.push(
+            '<text x="' + x.toFixed(1) + '" y="' + (padTop + plotH + 18) + '" text-anchor="middle" font-size="12" fill="#4f5752">' + yr + '</text>'
+          );
+        }
+
+        parts.push(
+          '<line x1="' + padLeft + '" y1="' + padTop + '" x2="' + padLeft + '" y2="' + (padTop + plotH) + '" stroke="#8c8378" stroke-width="1.5" />'
+        );
+        parts.push(
+          '<line x1="' + padLeft + '" y1="' + (padTop + plotH) + '" x2="' + (width - padRight) + '" y2="' + (padTop + plotH) + '" stroke="#8c8378" stroke-width="1.5" />'
+        );
+
+        parts.push(
+          '<text x="' + (padLeft + plotW / 2) + '" y="' + (height - 6) + '" text-anchor="middle" font-size="12" font-weight="600" fill="#4f5752">Tiempo (años)</text>'
+        );
+        parts.push(
+          '<text x="16" y="' + (padTop + plotH / 2) + '" text-anchor="middle" font-size="12" font-weight="600" fill="#4f5752" transform="rotate(-90 16 ' + (padTop + plotH / 2) + ')">Riesgo acumulado (%)</text>'
+        );
+
+        const isolatedPoints = [];
+        const currentPoints = [];
+        for (let year = 1; year <= 30; year++) {
+          const ref = computeCommunityModel(p, 0, year);
+          const cur = computeCommunityModel(p, k, year);
+          isolatedPoints.push(xPos(year).toFixed(1) + "," + yPos(ref.P).toFixed(1));
+          currentPoints.push(xPos(year).toFixed(1) + "," + yPos(cur.P).toFixed(1));
+        }
+
+        parts.push(
+          '<polyline fill="none" stroke="#6b7280" stroke-width="2.2" stroke-dasharray="6 5" points="' + isolatedPoints.join(" ") + '" />'
+        );
+
+        parts.push(
+          '<polyline fill="none" stroke="#1e5638" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="' + currentPoints.join(" ") + '" />'
+        );
+
+        const cx = xPos(tSelected);
+        const cy = yPos(pSelected);
+        parts.push(
+          '<line x1="' + cx.toFixed(1) + '" y1="' + cy.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + (padTop + plotH) + '" stroke="#8f3422" stroke-width="1" stroke-dasharray="3 3" />'
+        );
+        parts.push(
+          '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="6" fill="#8f3422" stroke="#ffffff" stroke-width="2" />'
+        );
+
+        const pointLabel = tSelected + (tSelected === 1 ? " año: " : " años: ") + formatDecimal(pSelected * 100, 1) + " %";
+        const anchor = tSelected >= 24 ? "end" : tSelected <= 4 ? "start" : "middle";
+        const labelX = tSelected >= 24 ? cx - 8 : tSelected <= 4 ? cx + 8 : cx;
+        const labelY = cy < padTop + 26 ? cy + 20 : cy - 12;
+
+        parts.push(
+          '<text x="' + labelX.toFixed(1) + '" y="' + labelY.toFixed(1) + '" text-anchor="' + anchor + '" font-size="12" font-weight="700" fill="#8f3422">' + pointLabel + '</text>'
+        );
+
+        chartSvg.innerHTML = parts.join("");
+      }
+
+      function renderTable(p, kSelected, t) {
+        const pPercent = Math.round(p * 100);
+        tableSubtitle.textContent = "Riesgo acumulado P para p = " + pPercent + " % en t = " + t + (t === 1 ? " año." : " años.");
+
+        let rowsHtml = "";
+        for (let kVal = 0; kVal <= 5; kVal++) {
+          const res = computeCommunityModel(p, kVal, t);
+          const isCurrent = kVal === kSelected;
+          const labelK = kVal === 0 ? "0 (aislada)" : String(kVal);
+          rowsHtml +=
+            '<tr class="' + (isCurrent ? "row-active" : "") + '">' +
+            "<td>" + labelK + "</td>" +
+            '<td class="num">' + (kVal + 1) + "</td>" +
+            '<td class="num">' + formatDecimal(res.A * 100, 2) + " %</td>" +
+            '<td class="num">' + formatDecimal(res.P * 100, 1) + " %</td>" +
+            "</tr>";
+        }
+        comparisonTbody.innerHTML = rowsHtml;
+      }
+
+      function update() {
+        const pPercent = Number(sliderP.value);
+        const p = pPercent / 100;
+        const k = Number(sliderK.value);
+        const t = Number(sliderT.value);
+
+        displayP.textContent = pPercent + " %";
+        displayK.textContent = k === 0 ? "0 familias (aislada)" : k === 1 ? "1 familia" : k + " familias";
+        displayT.textContent = t === 1 ? "1 año" : t + " años";
+
+        const result = computeCommunityModel(p, k, t);
+        const pPct = result.P * 100;
+
+        labelP.textContent = "Riesgo de perder la variedad en " + t + (t === 1 ? " año:" : " años:");
+        outputP.textContent = formatDecimal(pPct, 1) + " %";
+        outputA.textContent = formatDecimal(result.A * 100, 2) + " %";
+        outputS.textContent = formatDecimal(result.S * 100, 1) + " %";
+
+        // Se clasifica con el mismo valor redondeado que se muestra en pantalla.
+        const pRound = Math.round(result.P * 1000) / 10;
+        cardP.classList.remove("status-green", "status-yellow", "status-red");
+        if (pRound < 20) {
+          cardP.classList.add("status-green");
+          outputLevel.textContent = "Riesgo bajo";
+        } else if (pRound <= 60) {
+          cardP.classList.add("status-yellow");
+          outputLevel.textContent = "Riesgo medio";
+        } else {
+          cardP.classList.add("status-red");
+          outputLevel.textContent = "Riesgo alto";
+        }
+
+        legendCurrent.textContent = "Configuración actual (p = " + pPercent + " %, k = " + k + ")";
+
+        const pStr = formatDecimal(p, 2);
+        const aStr = formatDecimal(result.A, 4);
+        const pDecStr = formatDecimal(result.P, 4);
+        const sDecStr = formatDecimal(result.S, 4);
+
+        formulaA.textContent = "A = " + pStr + "^(" + k + " + 1) = " + aStr + " (" + formatDecimal(result.A * 100, 2) + " %)";
+        formulaP.textContent = "P = 1 − (1 − " + aStr + ")^" + t + " = " + pDecStr + " (" + formatDecimal(pPct, 1) + " %)";
+        formulaS.textContent = "S = 1 − " + pDecStr + " = " + sDecStr + " (" + formatDecimal(result.S * 100, 1) + " %)";
+
+        renderChart(p, k, t, result.P);
+        renderTable(p, k, t);
+      }
+
+      sliderP.addEventListener("input", update);
+      sliderK.addEventListener("input", update);
+      sliderT.addEventListener("input", update);
+
+      btnLimits.addEventListener("click", function () {
+        const isOpen = btnLimits.getAttribute("aria-expanded") === "true";
+        btnLimits.setAttribute("aria-expanded", String(!isOpen));
+        panelLimits.hidden = isOpen;
+        limitsChevron.textContent = isOpen ? "Mostrar" : "Ocultar";
+      });
+
+      update();
+    })();
+  </script>
+</body>
+</html>
